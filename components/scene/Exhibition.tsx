@@ -3,7 +3,7 @@
 import { Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { AdaptiveDpr } from '@react-three/drei/core/AdaptiveDpr';
-import { MathUtils, Object3D, PCFShadowMap } from 'three';
+import { MathUtils, Object3D, PCFShadowMap, PerspectiveCamera } from 'three';
 import { cameraPose, distanceAt, isInProjectGallery, stopAt, stops, timeAt, tourLength, type TourInput } from '../../lib/route';
 import type { Project } from '../../lib/content';
 import { Building } from './Building';
@@ -44,7 +44,17 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
   const rendered = useRef(false);
   const expectingFrame = useRef(false);
   const budget = useRef({ frames: 0, seconds: 0, sustained: 0 });
-  const { gl, invalidate, performance } = useThree();
+  const { camera: viewCamera, gl, invalidate, performance, size } = useThree();
+
+  useEffect(() => {
+    if (!(viewCamera instanceof PerspectiveCamera) || size.height === 0) return;
+    // Keep a complete framed exhibit in view on tall, narrow phone screens.
+    const horizontal = MathUtils.degToRad(25);
+    const vertical = MathUtils.radToDeg(2 * Math.atan(Math.tan(horizontal) * size.height / size.width));
+    viewCamera.fov = mobile ? MathUtils.clamp(vertical, 63, 88) : 53;
+    viewCamera.updateProjectionMatrix();
+    invalidate();
+  }, [invalidate, mobile, size.height, size.width, viewCamera]);
 
   useEffect(() => {
     const node = gl.domElement;
@@ -155,7 +165,8 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
     if (!isInProjectGallery(current)) manual.current = null;
     const { x, z, yaw } = cameraPose(current);
     const lift = 0.11 * (1 - MathUtils.smoothstep(Math.abs(current - 1), 0, 0.51));
-    const preferredYaw = manual.current?.yaw ?? yaw;
+    const phoneFraming = mobile ? 0.24 * (1 - MathUtils.smoothstep(Math.abs(current - 2), 0, 0.22)) : 0;
+    const preferredYaw = manual.current?.yaw ?? (yaw - phoneFraming);
     const preferredPitch = manual.current?.pitch ?? (-0.04 + lift);
     const rotation = MathUtils.euclideanModulo(preferredYaw - state.yaw + Math.PI, Math.PI * 2) - Math.PI;
     if (reduced || jump || !rendered.current || manual.current) {
