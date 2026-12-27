@@ -39,6 +39,10 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
 
   useEffect(() => {
     const node = gl.domElement;
+    // Architecture and furniture are the only shadow casters. Reuse the same map as the camera moves.
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = !mobile;
+    invalidate();
     const lost = (event: Event) => { event.preventDefault(); onUnavailable('graphics'); };
     node.addEventListener('webglcontextlost', lost);
     const redraw = () => invalidate();
@@ -47,7 +51,7 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
       node.removeEventListener('webglcontextlost', lost);
       window.removeEventListener('scroll', redraw);
     };
-  }, [gl, invalidate, onUnavailable]);
+  }, [gl, invalidate, mobile, onUnavailable]);
 
   useFrame(({ camera }, delta) => {
     const current = reduced ? Math.min(4, Math.floor(progress.current + 0.43)) : progress.current;
@@ -58,9 +62,9 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
       monitor.seconds += Math.min(delta, 0.7);
       if (monitor.seconds > 1.7) {
         const fps = monitor.frames / monitor.seconds;
-        monitor.sustained = fps < 19 ? monitor.sustained + 1 : 0;
+        monitor.sustained = fps < 16 ? monitor.sustained + 1 : 0;
         if (fps < 33) performance.regress();
-        if (monitor.sustained >= 3) onUnavailable('performance');
+        if (monitor.sustained >= 5) onUnavailable('performance');
         monitor.frames = 0;
         monitor.seconds = 0;
       }
@@ -111,7 +115,7 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
 export default function Exhibition(props: Props) {
   return <GraphicsBoundary onError={() => props.onUnavailable('graphics')}>
     <Canvas aria-hidden="true" frameloop="demand" dpr={props.mobile ? [0.72, 1] : [0.8, 1.55]}
-      performance={{ min: 0.67, debounce: 250 }}
+      performance={{ min: 0.67, debounce: 1800 }}
       shadows={props.mobile ? false : { type: PCFShadowMap }}
       camera={{ fov: props.mobile ? 66 : 58, near: 0.068, far: 75, position: [-2.15, 1.70, 7.8] }}
       gl={{ antialias: !props.mobile, powerPreference: props.mobile ? 'low-power' : 'high-performance' }}>
