@@ -95,7 +95,7 @@
 .stage .chapter-panel .intro-copy { margin: 9px 0 14px; }
 .stage .chapter-panel .education-note { margin-top: 0; }
 
-.walk-hint, .look-tools {
+.look-tools {
   position: absolute;
   z-index: 4;
   bottom: 25px;
@@ -105,8 +105,8 @@
   border: 1px solid #d5bd8b85;
 }
 
-.walk-hint { bottom: 77px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; font-size: 12px; pointer-events: none; }
 .look-tools { max-width: 264px; padding: 9px 10px; }
+.look-by-desk .look-tools { bottom: 77px; }
 .look-tools p { font-size: 11px; line-height: 1.33; margin-bottom: 6px; }
 .look-actions { display: flex; gap: 6px; }
 .look-actions button {
@@ -166,10 +166,10 @@
   .stage .chapter-panel .actions { gap: 5px; }
   .stage .chapter-panel .contact-actions a { padding-inline: 7px; }
   .stage .desk-links { bottom: auto; right: 10px; top: 52px; }
-  .look-tools { bottom: 11px; right: 11px; max-width: 171px; padding: 7px; }
+  .look-tools, .look-by-desk .look-tools { bottom: 11px; right: 11px; max-width: 171px; padding: 7px; }
+  .stage:has(.chapter-panel[open]) .look-tools { top: 98px; bottom: auto; }
   .look-tools p { font-size: 10px; }
   .look-actions button { padding-inline: 7px; font-size: 10px; }
-  .walk-hint { display: none; }
   .shell .tour-footer { padding-inline: 8px; }
   .shell .progress-line { width: calc(100% - 16px); }
   .shell .stops a { min-height: 42px; }

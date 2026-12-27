@@ -2,7 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Group, MathUtils, type MeshBasicMaterial } from 'three';
 import { useImageTexture } from './Displays';
-import { Block, Plaque } from './objects';
+import { Block, ContactShade, Plaque } from './objects';
 
 export type CardName = 'Résumé' | 'GitHub' | 'LinkedIn' | 'Email';
 const arrivals: CardName[] = ['Résumé', 'GitHub', 'LinkedIn'];
@@ -22,14 +22,15 @@ export function Reception({ time, reduced, onCard }: {
   const resting = useRef<MeshBasicMaterial>(null);
   const invalidate = useThree(state => state.invalidate);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     const destination = MathUtils.smoothstep(time.current, 3.77, 3.995);
     const next = reduced ? destination : MathUtils.damp(handover.current, destination, 6, Math.min(delta, 0.09));
     handover.current = Math.abs(next - destination) < 0.0015 ? destination : next;
     if (handover.current !== destination) invalidate();
     const amount = handover.current;
     if (character.current) {
-      character.current.rotation.y = -0.38 + amount * 0.76;
+      const towardsVisitor = Math.atan2(camera.position.x - 0.75, Math.max(1.7, camera.position.z - 1.89));
+      character.current.rotation.y = MathUtils.clamp(towardsVisitor, -0.59, 0.59);
       character.current.position.z = 1.89 + amount * 0.14;
       character.current.position.y = 1.234 + amount * 0.10;
       character.current.rotation.x = amount * 0.028;
@@ -47,6 +48,7 @@ export function Reception({ time, reduced, onCard }: {
 
   return <>
     <group position={[0.68, 0, 2.69]}>
+      <ContactShade p={[0, 0.017, 0]} width={3.61} depth={1.83} opacity={0.42} />
       <Block p={[0, 0.47, 0]} s={[2.90, 0.9, 1.06]} c={wood} finish="teak" shadow />
       <Block p={[0, 0.963, 0]} s={[3.07, 0.146, 1.20]} c="#a3835f" finish="sandstone" shadow />
       <Block p={[0, 1.045, 0]} s={[3.04, 0.035, 1.19]} c="#c5ad8d" finish="sandstone" />
@@ -59,17 +61,17 @@ export function Reception({ time, reduced, onCard }: {
       <Block p={[-1.02, 1.174, -0.28]} s={[0.46, 0.29, 0.035]} c="#444136" yaw={-0.18} />
       {arrivals.map((name, index) => <group key={name} position={[-0.6 + index * 0.55, 1.129, 0.35]} rotation-x={-0.86}>
         <Plaque p={[0, 0, 0]} title={name} width={0.45} height={0.25} color={index === 0 ? '#ebd4a5' : '#e6dac2'}
-          onClick={event => { event.stopPropagation(); if (time.current < 0.49) onCard(name); }} />
+          onClick={event => { event.stopPropagation(); if (event.nativeEvent.button === 0 && time.current < 0.49) onCard(name); }} />
       </group>)}
     </group>
     <group ref={character} position={[0.75, 1.234, 1.89]}>
       {idle && <mesh renderOrder={3}>
         <planeGeometry args={[0.75, 1.125]} />
-        <meshBasicMaterial ref={resting} map={idle} transparent alphaTest={0.1} toneMapped={false} depthWrite={false} />
+        <meshBasicMaterial ref={resting} map={idle} color="#f4e9d8" transparent alphaTest={0.1} toneMapped={false} depthWrite={false} />
       </mesh>}
       {presentation && <mesh position-z={0.005} renderOrder={4}>
         <planeGeometry args={[0.75, 1.125]} />
-        <meshBasicMaterial ref={gesture} map={presentation} transparent opacity={0} alphaTest={0.1} toneMapped={false} depthWrite={false} />
+        <meshBasicMaterial ref={gesture} map={presentation} color="#f4e9d8" transparent opacity={0} alphaTest={0.1} toneMapped={false} depthWrite={false} />
       </mesh>}
     </group>
     <group ref={contactCards} visible={false}>
@@ -78,7 +80,7 @@ export function Reception({ time, reduced, onCard }: {
       {departures.map((name, index) => <group key={name} position={[(index - 1) * 0.46, index === 1 ? 0.041 : 0, index === 1 ? 0.044 : 0]}
         rotation-z={(1 - index) * 0.07}>
         <Plaque p={[0, 0, 0]} title={name} width={0.428} height={0.23} color={index === 1 ? '#e9d2a7' : '#f0e4cc'}
-          onClick={event => { event.stopPropagation(); if (time.current > 3.77) onCard(name); }} />
+          onClick={event => { event.stopPropagation(); if (event.nativeEvent.button === 0 && time.current > 3.77) onCard(name); }} />
       </group>)}
     </group>
   </>;

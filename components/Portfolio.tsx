@@ -17,7 +17,7 @@ const bounded = (value: number, max: number) => Math.max(0, Math.min(max, value)
 function LookPad({ input, mobile }: { input: React.RefObject<TourInput>; mobile: boolean }) {
   const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
   return <div className="look-tools">
-    <p>{mobile ? 'Drag the Look pad. Swipe the gallery to walk.' : 'Hold right mouse and drag to look around.'}</p>
+    <p>{mobile ? 'Drag Look to turn. Swipe the gallery to walk.' : 'Scroll to walk. Hold right mouse and drag to turn.'}</p>
     <div className="look-actions">
       <button type="button" className="look-pad" aria-label="Look around with arrow keys or drag" onPointerDown={event => {
         if (event.button !== 0) return;
@@ -306,7 +306,7 @@ export function Portfolio() {
           <span className="visually-hidden" role="status">{stop.name}, stop {active + 1} of {stops.length}</span>
           <div className="room">
             {view === 'gallery' && <Exhibition input={input} mobile={mobile} reduced={reduced} onReady={galleryReady} onTravel={onTravel}
-              onUnavailable={unavailable} onProject={showProject} onCard={activateCard} />}
+              onUnavailable={unavailable} onProject={showProject} onJourney={() => open({ kind: 'journey' })} onCard={activateCard} />}
             {!ready && <div className="loading-room" role="status">
               <Icon name="arch" width="44" height="44" /><span>Opening the gallery…</span><a href="/directory/">Browse in text view</a>
             </div>}
@@ -321,8 +321,7 @@ export function Portfolio() {
             <summary><span>{active === 0 ? 'Swanand Buchake' : stop.name}</span><span className="panel-indicator" aria-hidden="true" /></summary>
             <div className="chapter-content"><Chapter id={stop.id} go={go} open={open} /></div>
           </details>
-          {ready && active === 2 && <LookPad input={input} mobile={mobile} />}
-          {ready && active === 0 && <div className="walk-hint"><Icon name="down" />Scroll to walk</div>}
+          {ready && <div className={active === 0 ? 'look-by-desk' : undefined}><LookPad input={input} mobile={mobile} /></div>}
         </main>
         <footer className="tour-footer">
           <div ref={bar} className="progress-line" role="presentation"><span /></div>

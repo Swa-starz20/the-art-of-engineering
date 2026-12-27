@@ -11,6 +11,29 @@ const cube = new BoxGeometry(1, 1, 1);
 const sphere = new SphereGeometry(1, 18, 12);
 const cylinder = new CylinderGeometry(1, 1, 1, 20);
 const materials = new Map<string, MeshStandardMaterial>();
+let contactTexture: CanvasTexture | undefined;
+
+export function ContactShade({ p, width, depth, opacity = 0.32 }: {
+  p: Position; width: number; depth: number; opacity?: number;
+}) {
+  if (!contactTexture) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext('2d')!;
+    const shade = ctx.createRadialGradient(32, 32, 9, 32, 32, 31);
+    shade.addColorStop(0, '#241811');
+    shade.addColorStop(0.56, '#24181198');
+    shade.addColorStop(1, '#24181100');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 64, 64);
+    contactTexture = new CanvasTexture(canvas);
+    contactTexture.colorSpace = SRGBColorSpace;
+  }
+  return <mesh position={p} rotation-x={-Math.PI / 2} raycast={() => {}}>
+    <planeGeometry args={[width, depth]} />
+    <meshBasicMaterial map={contactTexture} transparent opacity={opacity} depthWrite={false} toneMapped={false} />
+  </mesh>;
+}
 
 function material(color: string) {
   let value = materials.get(color);
@@ -148,6 +171,7 @@ const planterGeometry = new LatheGeometry([
 
 export function Planter({ p, size = 1, broad = false }: { p: Position; size?: number; broad?: boolean }) {
   return <group position={p} scale={size}>
+    <ContactShade p={[0, 0.013, 0]} width={0.93} depth={0.90} />
     <mesh geometry={planterGeometry} material={finishedMaterial('#a2644b', 'sandstone')} castShadow receiveShadow />
     <Round p={[0, 0.486, 0]} s={[0.293, 0.016, 0.293]} c="#4d3e2f" capsule />
     {Array.from({ length: broad ? 16 : 10 }, (_, i) => {

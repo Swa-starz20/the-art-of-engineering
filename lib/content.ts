@@ -23,18 +23,23 @@ export const owner = {
 };
 
 export const artwork = [
-  { src: '/artwork/ganesha-painting.webp', title: 'Ganesha in vermilion', alt: 'Red Ganesha with a gold crown against vermilion', width: 1254, height: 1254 },
-  { src: '/artwork/krishna-painting.webp', title: 'Krishna in blue', alt: 'Blue Krishna with a flute, a peacock feather and a pink lotus', width: 1080, height: 1350 },
-  { src: '/artwork/mural-green.webp', title: 'Musician and instruments', alt: 'Wall painting of a musician seated with string and percussion instruments on green', width: 1254, height: 1254 },
-  { src: '/artwork/mural-lavender.webp', title: 'Seated figure with manuscript', alt: 'Lavender wall painting of a garlanded figure seated with a manuscript', width: 1013, height: 1350 },
+  { src: '/artwork/ganesha-painting.webp', title: 'Lord Ganesha', alt: 'Lord Ganesha with a gold crown against vermilion', description: 'Framed painting in vermilion and gold.', width: 1254, height: 1254 },
+  { src: '/artwork/krishna-painting.webp', title: 'Lord Krishna', alt: 'Lord Krishna in blue with a flute, peacock feather and pink lotus', description: 'Framed painting with a flute, peacock feather and lotus.', width: 1080, height: 1350 },
+  { src: '/artwork/shiva-framed.webp', title: 'Lord Shiva', alt: 'Signed indigo painting of Lord Shiva in meditation in its original walnut frame', description: 'Indigo painting in its original walnut frame.', width: 1119, height: 1405 },
+  { src: '/artwork/mural-green.webp', title: 'Sant Tukaram Maharaj', alt: 'Sant Tukaram Maharaj seated with string and percussion instruments against green', description: 'Green wall mural with string and percussion instruments.', width: 1254, height: 1254 },
+  { src: '/artwork/mural-lavender.webp', title: 'Sant Dnyaneshwar Maharaj', alt: 'Sant Dnyaneshwar Maharaj seated with a manuscript against lavender', description: 'Lavender wall mural with a manuscript.', width: 1013, height: 1350 },
 ] as const;
 
 export const skills = [
-  { title: 'Frontend', detail: 'React, Angular, TypeScript, JavaScript, HTML, CSS' },
-  { title: 'Backend & data', detail: 'Java, Spring Boot, Node.js, Python, FastAPI, PostgreSQL, MongoDB' },
-  { title: 'AI & automation', detail: 'Gemini, n8n, Pandas, Pytest, Selenium' },
-  { title: 'Cloud & delivery', detail: 'Cloudflare Workers, Docker, Git, AWS, Google Cloud' },
-];
+  { icon: 'code', title: 'Programming languages', detail: 'Java, Python, C++, TypeScript and JavaScript', description: 'Object-oriented application code, embedded robotics and data processing.' },
+  { icon: 'window', title: 'Frontend engineering', detail: 'React, Angular, HTML and CSS', description: 'Responsive interfaces, reusable components and API integration.' },
+  { icon: 'server', title: 'Backend engineering', detail: 'Spring Boot, Node.js, Express and FastAPI', description: 'REST services and transactional application logic.' },
+  { icon: 'database', title: 'Databases', detail: 'PostgreSQL, MongoDB and Prisma', description: 'Relational and document data modelling, persistence and query design.' },
+  { icon: 'network', title: 'AI & machine learning', detail: 'Gemini, Pandas and content-based recommendation', description: 'Structured document extraction, learning recommendations and data analysis.' },
+  { icon: 'cloud', title: 'Cloud & DevOps', detail: 'Cloudflare Workers, Docker, AWS and Google Cloud', description: 'Edge deployment, containers and cloud fundamentals.' },
+  { icon: 'shield', title: 'Cybersecurity', detail: 'B.E. honours, access control and security training', description: 'Academic study of cyber security and application access controls.' },
+  { icon: 'terminal', title: 'Development tools', detail: 'Git, n8n, Pytest and Selenium', description: 'Version control, workflow automation and software testing.' },
+] as const;
 
 export const journey: { title: string; entries: { name: string; detail: string; date?: string }[] }[] = [
   { title: 'Education', entries: [{ name: 'B.E. in Computer Engineering', detail: 'Savitribai Phule Pune University. Honours in Cyber Security.', date: '2022–2026' }] },

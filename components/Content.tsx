@@ -36,7 +36,7 @@ export function Journey() {
   return <div className="journey-grid">
     <section className="paper-panel">
       <h3>Technical skills</h3>
-      <dl>{skills.map(skill => <div className="timeline-item" key={skill.title}><dt>{skill.title}</dt><dd>{skill.detail}</dd></div>)}</dl>
+      <dl>{skills.map(skill => <div className="timeline-item" key={skill.title}><dt>{skill.title}</dt><dd>{skill.description}</dd><dd>{skill.detail}</dd></div>)}</dl>
     </section>
     {journey.filter(group => group.entries.length).map(group => <section className="paper-panel" key={group.title}>
       <h3>{group.title}</h3>
@@ -63,7 +63,7 @@ export function Painting() {
     <h3>Paintings and murals</h3>
     <div className="art-collection-grid">{artwork.map(piece => <figure key={piece.src}>
       <img src={piece.src} alt={piece.alt} loading="lazy" width={piece.width} height={piece.height} />
-      <figcaption>{piece.title}</figcaption>
+      <figcaption><strong>{piece.title}</strong><br />{piece.description}</figcaption>
     </figure>)}</div>
   </section>;
 }

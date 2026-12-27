@@ -17,6 +17,7 @@ type Props = {
   mobile: boolean;
   onTravel: (distance: number, time: number) => void;
   onProject: (project: Project) => void;
+  onJourney: () => void;
   onCard: (name: CardName) => void;
   onReady: () => void;
   onUnavailable: (reason: 'graphics' | 'performance') => void;
@@ -37,7 +38,7 @@ function GallerySpot({ position, aim, intensity }: { position: Position; aim: Po
   </>;
 }
 
-function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, onProject, onCard }: Props) {
+function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, onProject, onJourney, onCard }: Props) {
   const position = useRef({ distance: input.current.distance, velocity: 0, yaw: 0.33, pitch: -0.04 });
   const manual = useRef<{ yaw: number; pitch: number } | null>(null);
   const time = useRef(0);
@@ -64,7 +65,7 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
     controls.wake = invalidate;
     invalidate();
 
-    const allowed = () => isInProjectGallery(time.current) && !controls.paused;
+    const allowed = () => !controls.paused;
     controls.look = (dx, dy) => {
       if (!allowed()) return;
       const view = manual.current ?? { yaw: position.current.yaw, pitch: position.current.pitch };
@@ -128,7 +129,7 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
       monitor.frames = monitor.seconds = monitor.sustained = 0;
     }
 
-    const dt = Math.min(elapsed, 0.09);
+    const dt = Math.min(elapsed, 0.16);
     const controls = input.current;
     const state = position.current;
     const jump = controls.jump;
@@ -162,7 +163,6 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
 
     const current = timeAt(state.distance);
     time.current = current;
-    if (!isInProjectGallery(current)) manual.current = null;
     const { x, z, yaw } = cameraPose(current);
     const lift = 0.11 * (1 - MathUtils.smoothstep(Math.abs(current - 1), 0, 0.51));
     const phoneFraming = mobile ? 0.24 * (1 - MathUtils.smoothstep(Math.abs(current - 2), 0, 0.22)) : 0;
@@ -205,9 +205,12 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
     <pointLight position={[0.5, 3.88, -17.6]} color="#ffedcb" intensity={31} distance={13} decay={2} />
     <pointLight position={[10.5, 3.9, -6]} color="#ffebc6" intensity={33} distance={13} decay={2} />
     <GallerySpot position={[2.72, 4.51, -6.15]} aim={[3.15, 2.0, -8.75]} intensity={44} />
+    {!mobile && <GallerySpot position={[4.70, 3.9, -6.78]} aim={[5.06, 1.87, -8.73]} intensity={24} />}
     {!mobile && <GallerySpot position={[11.58, 4.19, -6.18]} aim={[13.9, 2.0, -6.15]} intensity={30} />}
     <Building />
-    <Displays onProject={project => {
+    <Displays onJourney={() => {
+      if (stopAt(time.current) === 3 && !input.current.paused) onJourney();
+    }} onProject={project => {
       if (isInProjectGallery(time.current) && !input.current.paused) onProject(project);
     }} />
     <Reception time={time} reduced={reduced} onCard={onCard} />
