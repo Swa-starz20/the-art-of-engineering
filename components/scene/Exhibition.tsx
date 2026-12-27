@@ -31,6 +31,7 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
   const traveled = useRef(progress.current);
   const lastTarget = useRef(progress.current);
   const rendered = useRef(false);
+  const expectingFrame = useRef(false);
   const target = useRef(0);
   const budget = useRef({ frames: 0, seconds: 0, sustained: 0 });
   const root = useThree();
@@ -49,12 +50,12 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
   }, [gl, invalidate, onUnavailable]);
 
   useFrame(({ camera }, delta) => {
-    const current = progress.current;
+    const current = reduced ? Math.min(4, Math.floor(progress.current + 0.43)) : progress.current;
     const monitor = budget.current;
-    // Demand mode can spend seconds idle between frames. Only measure consecutive rendered frames.
-    if (delta < 0.24 && delta > 0.001 && document.visibilityState === 'visible') {
+    // A scheduled movement frame can be slow. Discard the first frame after the gallery idles.
+    if (expectingFrame.current && delta > 0.001 && document.visibilityState === 'visible') {
       monitor.frames++;
-      monitor.seconds += delta;
+      monitor.seconds += Math.min(delta, 0.7);
       if (monitor.seconds > 1.7) {
         const fps = monitor.frames / monitor.seconds;
         monitor.sustained = fps < 19 ? monitor.sustained + 1 : 0;
@@ -78,8 +79,10 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
     target.current = traveled.current;
     const { x, z, yaw } = cameraPose(traveled.current);
     camera.position.set(x, 1.70, z);
-    camera.rotation.set(-0.062, -yaw, 0, 'YXZ');
-    if (traveled.current !== current) invalidate();
+    const courtyardLift = 0.13 * (1 - MathUtils.smoothstep(Math.abs(traveled.current - 1), 0, 0.53));
+    camera.rotation.set(-0.062 + courtyardLift, -yaw, 0, 'YXZ');
+    expectingFrame.current = traveled.current !== current;
+    if (expectingFrame.current) invalidate();
     if (!rendered.current) {
       rendered.current = true;
       requestAnimationFrame(onReady);
@@ -87,7 +90,7 @@ function CameraRide({ progress, reduced, mobile, onReady, onUnavailable, onProje
   });
 
   return <>
-    <color attach="background" args={['#d7c0a0']} />
+    <color attach="background" args={['#e3e9e5']} />
     <fog attach="fog" args={['#d9bea0', 28, 64]} />
     <hemisphereLight args={['#fff2da', '#737a63', 2.0]} />
     <directionalLight position={[-2, 9, 6]} color="#fff1d0" intensity={2.15} castShadow={!mobile}

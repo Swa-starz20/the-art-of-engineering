@@ -48,7 +48,7 @@ function Terrazzo() {
 function Boundary({ z, sign }: { z: number; sign: string }) {
   return <group position-z={z}>
     <Block p={[-4.91, 2.4, 0]} s={[2.18, 4.8, 0.3]} c={limestone} shadow />
-    <Block p={[3.05, 2.4, 0]} s={[5.9, 4.8, 0.3]} c={limestone} shadow />
+    <Block p={[2.415, 2.4, 0]} s={[7.17, 4.8, 0.3]} c={limestone} shadow />
     <Arch p={[-2.5, 0, 0]} width={2.66} wall={limestone} />
     <Plaque p={[2.67, 3.66, 0.17]} title={sign} width={2.05} height={0.38} color="#c6a776" />
   </group>;
@@ -106,7 +106,7 @@ export function Building() {
     {[-2.6, -5, -7.35].map(z => <Jaali key={z} p={[-5.76, 2.1, z]} yaw={Math.PI / 2} />)}
     <Block p={[1.27, 0.23, -4.68]} s={[3.01, 0.46, 3.28]} c="#bc906a" shadow />
     <Block p={[1.27, 0.47, -4.68]} s={[2.72, 0.09, 3]} c="#684e3a" />
-    <Planter p={[1.3, 0.52, -4.7]} size={2.13} broad />
+    <Planter p={[1.3, 0.52, -4.7]} size={1.65} broad />
     <Planter p={[0.3, 0.52, -5.65]} size={0.59} />
     <Planter p={[2.2, 0.52, -3.91]} size={0.62} />
     <Bench x={4.03} z={-4.68} yaw={Math.PI / 2} />

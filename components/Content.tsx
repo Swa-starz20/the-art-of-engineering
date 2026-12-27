@@ -11,7 +11,7 @@ export function SiteMark({ href = '/' }: { href?: string }) {
 }
 
 export function ContactLinks() {
-  return <div className="actions">
+  return <div className="actions contact-actions">
     {owner.email && <a className="primary" href={'mailto:' + owner.email}>Email <Icon name="mail" /></a>}
     <a className="outline" href={owner.github} target="_blank" rel="noreferrer">GitHub <Icon name="diagonal" /></a>
     {owner.linkedin && <a className="outline" href={owner.linkedin} target="_blank" rel="noreferrer">LinkedIn <Icon name="diagonal" /></a>}

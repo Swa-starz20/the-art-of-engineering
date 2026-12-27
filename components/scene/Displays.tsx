@@ -21,7 +21,7 @@ function FramedImage({ src, width, height }: { src?: string; width: number; heig
     <Block p={[0, 0, 0.077]} s={[width + 0.06, height + 0.06, 0.025]} c="#e9dac1" />
     <mesh position-z={0.093}>
       <planeGeometry args={[width, height]} />
-      <meshBasicMaterial map={texture} color={texture ? '#ffffff' : '#c5b59e'} />
+      <meshBasicMaterial key={texture ? 'image' : 'mount'} map={texture} color={texture ? '#ffffff' : '#c5b59e'} />
     </mesh>
   </>;
 }

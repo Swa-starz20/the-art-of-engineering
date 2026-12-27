@@ -30,7 +30,7 @@ export function Reception({ time, reduced, onCard }: {
     if (rightArm.current) rightArm.current.rotation.x = -amount * 1.39;
     if (contactCards.current) {
       contactCards.current.visible = amount > 0.075;
-      contactCards.current.position.set(0.78 + amount * 0.30, 1.0 + amount * 0.49, 2.42 + amount * 0.82);
+      contactCards.current.position.set(0.86 + amount * 0.32, 1.0 + amount * 0.56, 1.95 + amount * 0.54);
       contactCards.current.rotation.y = -0.12 + amount * 0.43;
       contactCards.current.scale.setScalar(Math.max(0.1, amount));
     }
@@ -81,6 +81,8 @@ export function Reception({ time, reduced, onCard }: {
       </group>
     </group>
     <group ref={contactCards} visible={false}>
+      <Block p={[0, -0.15, -0.035]} s={[1.33, 0.038, 0.36]} c="#794a32" />
+      <Block p={[0, -0.137, 0.148]} s={[1.34, 0.027, 0.026]} c={brass} />
       {departures.map((name, index) => <group key={name} position={[(index - 1) * 0.46, index === 1 ? 0.066 : 0, index === 1 ? 0.05 : 0]}
         rotation-z={(1 - index) * 0.11}>
         <Plaque p={[0, 0, 0]} title={name} width={0.42} height={0.26} color={index === 1 ? '#e9d2a7' : '#f0e4cc'}

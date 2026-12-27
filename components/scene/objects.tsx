@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import {
-  BoxGeometry, CanvasTexture, CylinderGeometry, DoubleSide, ExtrudeGeometry,
-  MeshStandardMaterial, Path, Shape, SphereGeometry, SRGBColorSpace,
+  BoxGeometry, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, ExtrudeGeometry,
+  Float32BufferAttribute, MeshStandardMaterial, Path, Shape, SphereGeometry, SRGBColorSpace,
 } from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 
@@ -50,11 +50,12 @@ export function Arch({ p, width = 2.65, yaw = 0, depth = 0.28, color = '#ba8460'
   }, [radius, depth]);
   const trim = useMemo(() => {
     const shape = new Shape();
+    const inner = radius - 0.025;
     shape.moveTo(-radius - 0.14, 0);
-    shape.lineTo(-radius, 0);
-    shape.lineTo(-radius, spring);
-    shape.absarc(0, spring, radius, Math.PI, 0, true);
-    shape.lineTo(radius, 0);
+    shape.lineTo(-inner, 0);
+    shape.lineTo(-inner, spring);
+    shape.absarc(0, spring, inner, Math.PI, 0, true);
+    shape.lineTo(inner, 0);
     shape.lineTo(radius + 0.14, 0);
     shape.lineTo(radius + 0.14, spring);
     shape.absarc(0, spring, radius + 0.14, 0, Math.PI, false);
@@ -152,8 +153,31 @@ export function Planter({ p, size = 1, broad = false }: { p: Position; size?: nu
       const colors = ['#294e38', '#446549', '#567044', '#3c604b'];
       return <group key={i} rotation-y={angle}>
         <Round p={[span * 0.48, 0.57 + h * 0.35, 0]} s={[0.014, h * 1.12, 0.014]} c="#465138" capsule tilt={-0.51} />
-        <Round p={[span, 0.64 + h * 0.75, 0]} s={[0.095, h * 0.40, 0.035]} c={colors[i % colors.length]} tilt={-0.58} />
+        <mesh geometry={leafGeometry} material={leafMaterials[i % colors.length]}
+          position={[span * 0.56, 0.57 + h * 0.53, 0]} scale={[h * 0.37, h * 0.75, h * 0.37]}
+          rotation={[0.18 + (i % 3) * 0.31, i * 0.43, -0.50]} />
       </group>;
     })}
   </group>;
 }
+
+const leafGeometry = new BufferGeometry();
+const leafVertices: number[] = [];
+const leafIndices: number[] = [];
+for (let step = 0; step <= 10; step++) {
+  const t = step / 10;
+  const width = 0.32 * Math.pow(Math.sin(t * Math.PI), 0.82);
+  const bend = t * t * 0.35;
+  leafVertices.push(-width, t, bend, 0, t, bend + width * 0.55, width, t, bend);
+  if (step > 0) {
+    const base = (step - 1) * 3;
+    leafIndices.push(base, base + 1, base + 3, base + 1, base + 4, base + 3,
+      base + 1, base + 2, base + 4, base + 2, base + 5, base + 4);
+  }
+}
+leafGeometry.setAttribute('position', new Float32BufferAttribute(leafVertices, 3));
+leafGeometry.setIndex(leafIndices);
+leafGeometry.computeVertexNormals();
+const leafMaterials = ['#294e38', '#446549', '#567044', '#3c604b'].map(color =>
+  new MeshStandardMaterial({ color, side: DoubleSide, roughness: 0.64 }),
+);

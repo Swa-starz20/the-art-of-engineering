@@ -1,9 +1,9 @@
 export const stops = [
-  { id: 'reception', name: 'Reception', short: 'Reception', time: 0, map: [3, 5] },
-  { id: 'courtyard', name: 'The Courtyard', short: 'Courtyard', time: 1, map: [3, 3] },
-  { id: 'projects', name: 'Main Exhibition', short: 'Projects', time: 2, map: [3, 1] },
-  { id: 'craft', name: 'Craft Gallery', short: 'Craft', time: 3, map: [5, 2] },
-  { id: 'departure', name: 'Departure', short: 'Departure', time: 4, map: [3, 5] },
+  { id: 'reception', name: 'Reception', short: 'Reception' },
+  { id: 'courtyard', name: 'The Courtyard', short: 'Courtyard' },
+  { id: 'projects', name: 'Main Exhibition', short: 'Projects' },
+  { id: 'craft', name: 'Craft Gallery', short: 'Craft' },
+  { id: 'departure', name: 'Departure', short: 'Departure' },
 ] as const;
 
 export type StopId = typeof stops[number]['id'];
@@ -13,7 +13,7 @@ const poses = [
   { t: 0, x: -2.15, z: 7.8, yaw: 0.39 },
   { t: 0.28, x: -2.55, z: 5.15, yaw: 0.12 },
   { t: 0.61, x: -2.55, z: 1.6, yaw: 0.04 },
-  { t: 1, x: -2.5, z: -2.5, yaw: 0.37 },
+  { t: 1, x: -2.5, z: -2.5, yaw: 0.49 },
   { t: 1.29, x: -2.5, z: -5.4, yaw: 0.12 },
   { t: 1.64, x: -2.5, z: -9.8, yaw: 0.03 },
   { t: 2, x: -2.4, z: -12.55, yaw: 0.33 },

@@ -95,7 +95,6 @@ export function Portfolio() {
   const route = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const restoreStop = useRef<number | null>(null);
-  const sectionTitle = useRef<HTMLHeadingElement>(null);
 
   const unavailable = useCallback((reason: 'graphics' | 'performance') => {
     const requestedStop = findStop();
@@ -232,9 +231,11 @@ export function Portfolio() {
           </div>
         </header>
         <main className="stage" id="content">
+          {active > 0 && <h1 className="visually-hidden">{owner.title}</h1>}
+          <span className="visually-hidden" role="status">{stop.name}, stop {active + 1} of {stops.length}</span>
           <div className="chapter-panel" key={stop.id}>
             <p className="eyebrow chapter-kicker"><span className="kicker-line" />{active === 0 ? 'Portfolio · Swanand Buchake' : stop.name}</p>
-            <Chapter id={stop.id} headingRef={sectionTitle} go={go} open={open} />
+            <Chapter id={stop.id} go={go} open={open} />
           </div>
           <div className="room">
             {view === 'gallery' && <Exhibition progress={progress} mobile={mobile} reduced={reduced} onReady={galleryReady}
@@ -286,13 +287,12 @@ export function Portfolio() {
   </>;
 }
 
-function Chapter({ id, go, open, headingRef }: {
+function Chapter({ id, go, open }: {
   id: StopId; go: (index: number) => void; open: (overlay: Overlay) => void;
-  headingRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   switch (id) {
     case 'reception': return <>
-      <h1 ref={headingRef}>The Art of <em>Engineering</em></h1>
+      <h1>The Art of <em>Engineering</em></h1>
       <p className="lede">{owner.statement}</p>
       <p className="intro-copy">{owner.introduction} I’m interested in full-stack development, AI and cloud engineering.</p>
       <div className="actions">
@@ -302,20 +302,20 @@ function Chapter({ id, go, open, headingRef }: {
       <div className="scroll-cue"><Icon name="down" />Scroll to walk through the gallery</div>
     </>;
     case 'courtyard': return <>
-      <h2 ref={headingRef}>Art and <em>engineering</em></h2>
+      <h2>Art and <em>engineering</em></h2>
       <p className="intro-copy">{owner.bio}</p>
       <p className="education-note">{owner.education}</p>
       <div className="actions"><button className="primary" onClick={() => open({ kind: 'about' })}>About Swanand <Icon name="arrow" /></button></div>
     </>;
     case 'projects': return <>
-      <h2 ref={headingRef}>Selected <em>projects</em></h2>
+      <h2>Selected <em>projects</em></h2>
       <p className="intro-copy">Explore ten exhibits spanning applied AI, real-time systems, spatial computing and automation.</p>
       <div className="featured-projects">{[projects[0], projects[1], projects[7]].map(project =>
         <button key={project.id} className="index-row" onClick={() => open({ kind: 'project', project })}>{project.name}<Icon name="arrow" /></button>)}</div>
       <div className="actions"><button className="primary" onClick={() => open({ kind: 'index' })}>Browse all projects <Icon name="grid" /></button></div>
     </>;
     case 'craft': return <>
-      <h2 ref={headingRef}>Work and <em>practice</em></h2>
+      <h2>Work and <em>practice</em></h2>
       <p className="intro-copy">An engineering education, frontend development experience and the tools behind the exhibits.</p>
       <div className="actions">
         <button className="primary" onClick={() => open({ kind: 'journey' })}>Professional journey <Icon name="arrow" /></button>
@@ -323,7 +323,7 @@ function Chapter({ id, go, open, headingRef }: {
       </div>
     </>;
     case 'departure': return <>
-      <h2 ref={headingRef}>Thank you <em>for visiting.</em></h2>
+      <h2 className="departure-title">Thank you <em>for visiting.</em></h2>
       <p className="intro-copy">If you’re working on something at the intersection of software and art, I’d love to hear from you.</p>
       <ContactLinks />
     </>;
