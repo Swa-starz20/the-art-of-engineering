@@ -20,8 +20,14 @@ export const owner = {
   linkedin: 'https://www.linkedin.com/in/swanand-buchake-269480259/',
   email: 'swanandbuchake@gmail.com',
   portrait: '/portrait.webp',
-  paintings: [] as { src: string; title: string; alt: string }[],
 };
+
+export const artwork = [
+  { src: '/artwork/ganesha-painting.webp', title: 'Ganesha in vermilion', alt: 'Red Ganesha with a gold crown against vermilion', width: 1254, height: 1254 },
+  { src: '/artwork/krishna-painting.webp', title: 'Krishna in blue', alt: 'Blue Krishna with a flute, a peacock feather and a pink lotus', width: 1080, height: 1350 },
+  { src: '/artwork/mural-green.webp', title: 'Musician and instruments', alt: 'Wall painting of a musician seated with string and percussion instruments on green', width: 1254, height: 1254 },
+  { src: '/artwork/mural-lavender.webp', title: 'Seated figure with manuscript', alt: 'Lavender wall painting of a garlanded figure seated with a manuscript', width: 1013, height: 1350 },
+] as const;
 
 export const skills = [
   { title: 'Frontend', detail: 'React, Angular, TypeScript, JavaScript, HTML, CSS' },
@@ -104,6 +110,7 @@ export const projects: readonly Project[] = [
     stack: ['n8n', 'JavaScript', 'Gemini', 'PostgreSQL', 'Docker Compose'],
     highlight: 'Records comparable evidence and distinguishes missing information from discrepancies.',
     repository: 'cvverify-n8n',
+    image: '/exhibits/cvverify-workflow.webp',
   },
   {
     id: 'gigflow', name: 'GigFlow', category: 'Full-stack applications', color: palette.indigo,

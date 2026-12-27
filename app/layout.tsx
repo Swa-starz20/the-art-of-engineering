@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './styles.css';
+import './immersive.css';
 
 export const metadata: Metadata = {
   title: 'The Art of Engineering | Swanand Buchake',

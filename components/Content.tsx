@@ -1,6 +1,6 @@
 import { ExhibitVisual } from './ExhibitVisual';
 import { Icon } from './Icon';
-import { journey, owner, projects, repositoryUrl, skills, type Project } from '../lib/content';
+import { artwork, journey, owner, projects, repositoryUrl, skills, type Project } from '../lib/content';
 import { stops } from '../lib/route';
 
 export function SiteMark({ href = '/' }: { href?: string }) {
@@ -59,12 +59,13 @@ export function Portrait() {
 }
 
 export function Painting() {
-  return owner.paintings.length
-    ? <div className="paintings">{owner.paintings.map(painting => <figure className="portrait" key={painting.src}>
-      <img src={painting.src} alt={painting.alt} loading="lazy" width="600" height="750" />
-      <figcaption>{painting.title}</figcaption>
+  return <section className="art-collection">
+    <h3>Paintings and murals</h3>
+    <div className="art-collection-grid">{artwork.map(piece => <figure key={piece.src}>
+      <img src={piece.src} alt={piece.alt} loading="lazy" width={piece.width} height={piece.height} />
+      <figcaption>{piece.title}</figcaption>
     </figure>)}</div>
-    : <figure className="portrait"><div className="painting-placeholder"><span>Canvas reserved</span></div><figcaption>Painting collection</figcaption></figure>;
+  </section>;
 }
 
 export function Directory({ onEnter, notice }: { onEnter?: () => void; notice?: string }) {
@@ -87,7 +88,8 @@ export function Directory({ onEnter, notice }: { onEnter?: () => void; notice?: 
       <section id="courtyard" className="directory-section">
         <p className="eyebrow">The Courtyard</p><h2>Art and engineering</h2>
         <p className="section-copy">{owner.bio}</p><p className="section-copy">{owner.education}</p>
-        <div className="portrait-grid"><Portrait /><Painting /></div>
+        <div className="biography"><Portrait /></div>
+        <Painting />
       </section>
       <section id="projects" className="directory-section">
         <p className="eyebrow">Main Exhibition</p><h2>Selected projects</h2>

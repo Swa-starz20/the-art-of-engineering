@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, ExtrudeGeometry,
-  Float32BufferAttribute, MeshStandardMaterial, Path, Shape, SphereGeometry, SRGBColorSpace,
+  Float32BufferAttribute, LatheGeometry, MeshStandardMaterial, Path, Shape, SphereGeometry, SRGBColorSpace, Vector2,
 } from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
+import { finishedMaterial, type Finish } from './finishes';
 
 export type Position = [number, number, number];
 const cube = new BoxGeometry(1, 1, 1);
@@ -20,10 +21,10 @@ function material(color: string) {
   return value;
 }
 
-export function Block({ p, s, c, yaw = 0, shadow = false, onClick }: {
-  p: Position; s: Position; c: string; yaw?: number; shadow?: boolean; onClick?: (event: ThreeEvent<MouseEvent>) => void;
+export function Block({ p, s, c, yaw = 0, shadow = false, finish, onClick }: {
+  p: Position; s: Position; c: string; yaw?: number; shadow?: boolean; finish?: Finish; onClick?: (event: ThreeEvent<MouseEvent>) => void;
 }) {
-  return <mesh geometry={cube} material={material(c)} position={p} scale={s} rotation-y={yaw}
+  return <mesh geometry={cube} material={finish ? finishedMaterial(c, finish) : material(c)} position={p} scale={s} rotation-y={yaw}
     castShadow={shadow} receiveShadow onClick={onClick} />;
 }
 
@@ -33,7 +34,7 @@ export function Round({ p, s, c, capsule = false, tilt = 0 }: {
   return <mesh geometry={capsule ? cylinder : sphere} material={material(c)} position={p} scale={s} rotation-z={tilt} />;
 }
 
-export function Arch({ p, width = 2.65, yaw = 0, depth = 0.28, color = '#ba8460', wall = '#dbbd98' }: {
+export function Arch({ p, width = 2.65, yaw = 0, depth = 0.52, color = '#b8946c', wall = '#dbbd98' }: {
   p: Position; width?: number; yaw?: number; depth?: number; color?: string; wall?: string;
 }) {
   const spring = 2.35;
@@ -60,12 +61,12 @@ export function Arch({ p, width = 2.65, yaw = 0, depth = 0.28, color = '#ba8460'
     shape.lineTo(radius + 0.14, spring);
     shape.absarc(0, spring, radius + 0.14, 0, Math.PI, false);
     shape.closePath();
-    return new ExtrudeGeometry(shape, { depth: depth + 0.13, bevelEnabled: false, curveSegments: 28 });
+    return new ExtrudeGeometry(shape, { depth: depth + 0.13, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.018, bevelSegments: 1, curveSegments: 30 });
   }, [radius, depth]);
   useEffect(() => () => { geometry.dispose(); trim.dispose(); }, [geometry, trim]);
   return <group position={p} rotation-y={yaw}>
-    <mesh geometry={geometry} material={material(wall)} position-z={-depth / 2} castShadow receiveShadow />
-    <mesh geometry={trim} material={material(color)} position-z={-depth / 2 - 0.065} castShadow receiveShadow />
+    <mesh geometry={geometry} material={finishedMaterial(wall, 'plaster')} position-z={-depth / 2} castShadow receiveShadow />
+    <mesh geometry={trim} material={finishedMaterial(color, 'sandstone')} position-z={-depth / 2 - 0.065} castShadow receiveShadow />
   </group>;
 }
 
@@ -91,13 +92,11 @@ for (let row = 0; row < 7; row++) {
   }
 }
 const jaaliGeometry = new ExtrudeGeometry(jaaliShape, { depth: 0.09, bevelEnabled: false });
-const jaaliMaterial = new MeshStandardMaterial({ color: '#cb8b61', roughness: 0.8, side: DoubleSide });
-
 export function Jaali({ p, yaw = 0 }: { p: Position; yaw?: number }) {
   return <group position={p} rotation-y={yaw}>
-    <mesh geometry={jaaliGeometry} material={jaaliMaterial} castShadow receiveShadow />
-    {[[-1.06, 0, 0], [1.06, 0, 0]].map(p => <Block key={p[0]} p={p as Position} s={[0.13, 3.18, 0.19]} c="#ac714d" shadow />)}
-    {[-1.54, 1.54].map(y => <Block key={y} p={[0, y, 0.035]} s={[2.25, 0.13, 0.19]} c="#ac714d" shadow />)}
+    <mesh geometry={jaaliGeometry} material={finishedMaterial('#b1845b', 'sandstone')} castShadow receiveShadow />
+    {[-1.06, 1.06].map(x => <Block key={x} p={[x, 0, 0]} s={[0.13, 3.18, 0.19]} c="#a77c57" finish="sandstone" shadow />)}
+    {[-1.54, 1.54].map(y => <Block key={y} p={[0, y, 0.035]} s={[2.25, 0.13, 0.19]} c="#a77c57" finish="sandstone" shadow />)}
   </group>;
 }
 
@@ -136,23 +135,28 @@ export function Plaque({ p, yaw = 0, title, subtitle, width, height, color = '#e
     <Block p={[0, 0, 0]} s={[width + 0.03, height + 0.03, 0.034]} c="#8f6c46" />
     <mesh position-z={0.019}>
       <planeGeometry args={[width, height]} />
-      <meshBasicMaterial map={texture} />
+      <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
   </group>;
 }
 
+const planterGeometry = new LatheGeometry([
+  [0.00, 0.012], [0.20, 0.012], [0.226, 0.035], [0.252, 0.103], [0.29, 0.24],
+  [0.317, 0.395], [0.324, 0.462], [0.342, 0.473], [0.342, 0.507], [0.322, 0.525],
+  [0.294, 0.521], [0.286, 0.455],
+].map(([x, y]) => new Vector2(x, y)), 36);
+
 export function Planter({ p, size = 1, broad = false }: { p: Position; size?: number; broad?: boolean }) {
   return <group position={p} scale={size}>
-    <Round p={[0, 0.25, 0]} s={[0.31, 0.50, 0.31]} c="#a15a40" capsule />
-    <Round p={[0, 0.49, 0]} s={[0.34, 0.073, 0.34]} c="#b06b4d" capsule />
-    <Round p={[0, 0.53, 0]} s={[0.285, 0.018, 0.285]} c="#43392b" capsule />
+    <mesh geometry={planterGeometry} material={finishedMaterial('#a2644b', 'sandstone')} castShadow receiveShadow />
+    <Round p={[0, 0.486, 0]} s={[0.293, 0.016, 0.293]} c="#4d3e2f" capsule />
     {Array.from({ length: broad ? 16 : 10 }, (_, i) => {
       const angle = i * 2.399;
       const h = 0.22 + ((i * 37) % 17) / 29;
       const span = 0.13 + h * 0.34;
       const colors = ['#294e38', '#446549', '#567044', '#3c604b'];
       return <group key={i} rotation-y={angle}>
-        <Round p={[span * 0.48, 0.57 + h * 0.35, 0]} s={[0.014, h * 1.12, 0.014]} c="#465138" capsule tilt={-0.51} />
+        <Round p={[span * 0.48, 0.54 + h * 0.35, 0]} s={[0.0095, h * 1.12, 0.0095]} c="#465138" capsule tilt={-0.51} />
         <mesh geometry={leafGeometry} material={leafMaterials[i % colors.length]}
           position={[span * 0.56, 0.57 + h * 0.53, 0]} scale={[h * 0.37, h * 0.75, h * 0.37]}
           rotation={[0.18 + (i % 3) * 0.31, i * 0.43, -0.50]} />
