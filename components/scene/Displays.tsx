@@ -106,6 +106,7 @@ function CourtyardArt() {
       <Plaque p={[0.02, -1.38, 0.024]} title={artwork[3].title} width={1.77} height={0.27} color="#d7c6a9" />
     </group>
     <group position={[5.856, 2.03, -6.68]} rotation-y={-Math.PI / 2}>
+      <PictureLight y={2.11} width={1.20} />
       <ImageSurface src={artwork[4].src} width={2.26} height={2.26 * artwork[4].height / artwork[4].width} mural />
       <Plaque p={[0, 1.81, 0.022]} title={artwork[4].title} width={2.03} height={0.26} color="#d7c6a9" />
     </group>

@@ -205,6 +205,7 @@ function CameraRide({ input, reduced, mobile, onTravel, onReady, onUnavailable, 
     <pointLight position={[0.5, 3.88, -17.6]} color="#ffedcb" intensity={31} distance={13} decay={2} />
     <pointLight position={[10.5, 3.9, -6]} color="#ffebc6" intensity={33} distance={13} decay={2} />
     <GallerySpot position={[2.72, 4.51, -6.15]} aim={[3.15, 2.0, -8.75]} intensity={44} />
+    <GallerySpot position={[4.32, 4.21, -6.32]} aim={[5.85, 2.35, -6.68]} intensity={21} />
     {!mobile && <GallerySpot position={[4.70, 3.9, -6.78]} aim={[5.06, 1.87, -8.73]} intensity={24} />}
     {!mobile && <GallerySpot position={[11.58, 4.19, -6.18]} aim={[13.9, 2.0, -6.15]} intensity={30} />}
     <Building />

@@ -116,7 +116,7 @@ export function Building() {
     <CeilingSlats x={10.2} z={-5.4} span={27.4} count={13} />
     <Block p={[-4.87, 4.72, -4.5]} s={[2.23, 0.23, 9]} c="#c8996f" />
     <Block p={[4.95, 4.72, -4.5]} s={[2.1, 0.23, 9]} c="#c8996f" />
-    {[-3.8, 5.67].map(x => [-1.3, -7.7].map(z =>
+    {[-3.8, 5.67].map(x => [-1.3, -8.32].map(z =>
       <group key={x + ':' + z}>
         <Block p={[x, 2.37, z]} s={[0.34, 4.73, 0.34]} c={ochre} finish="sandstone" shadow />
         <Block p={[x, 0.18, z]} s={[0.58, 0.36, 0.58]} c="#a7805d" finish="sandstone" />
@@ -137,7 +137,7 @@ export function Building() {
     <Planter p={[2.38, 0.33, -3.64]} size={1.04} broad />
     <Planter p={[0.54, 0.33, -5.31]} size={0.62} />
     <Planter p={[1.11, 0.33, -3.74]} size={0.53} />
-    <Planter p={[2.55, 0.33, -5.29]} size={0.56} />
+    <Planter p={[-5.29, 0, -1.92]} size={0.56} />
     <Bench x={4.03} z={-4.68} yaw={Math.PI / 2} />
     <Bench x={-4.88} z={-4.68} yaw={Math.PI / 2} />
     <Bench x={-0.20} z={-15.77} />
